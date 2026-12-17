@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.5.1 — 2026-12-17
+
+### Luxury Clean Core
+- **Bezpečnostní opravy přihlášení** (převzato z elvisek.cz, login-guard 1.3.0, hardening 1.2.0, two-factor 1.2.1):
+  - Souběžné pokusy o přihlášení už neobejdou limit: pokus se započítá ještě před ověřením hesla a pod zámkem v databázi. Ze 100 souběžných pokusů se heslo ověří nejvýš 5×, pak blokace.
+  - Přes REST s aplikačním heslem ani přes formulář zapomenutého hesla nejde zjistit, jestli uživatelské jméno nebo e-mail existuje. Chybná aplikační hesla se počítají do blokace a ze zablokované IP neprojde ani správné.
+  - Zapomenuté heslo má limit: nejvýš 3 e-maily jednomu účtu za hodinu a 5 žádostí z jedné IP za 15 minut (proti zahlcení schránky).
+  - Kód dvoufázového ověření se do blokace počítá předem, stejně jako heslo.
+- **Dvoufázové ověření zůstává dobrovolné**: kanon ho nově u správců vyžaduje, tento web má výchozí hodnotu vypnutou (`inc/site-luxuryclean.php`). Povinné jde zapnout v Nastavení → Luxury Clean Core → Přihlášení.
+- **Soubor /llms.txt** (nový povinný modul llms-txt): stručný přehled webu pro AI asistenty (llmstxt.org) – úvod a seznam stránek. Vypíná se v Nastavení → Luxury Clean Core → SEO.
+- **Kontaktní formulář** (contact-form 1.0.2): čárka nebo středník ve jméně odesílatele už nepřidá do odpovědi další adresu.
+- **Automatické aktualizace** (auto-updates 1.1.0): vlastní šablona webu se nikdy neaktualizuje sama ani tehdy, když je vedle ní nainstalovaná další šablona ze stejného repozitáře.
+- Odinstalace pluginu uklidí i jeho naplánované úlohy. Drobné úpravy společných funkcí a nastavení (common 1.0.4, settings 1.1.1).
+
+### Šablona
+- **SEO** (seo 1.0.2): stránka chráněná heslem nedá svůj text do meta popisu.
+- **Aktualizace šablony** (updater 1.0.2): nabídne aktualizaci i neaktivní šabloně ze stejného repozitáře (záloha, Živý náhled). Při přechodu na novou šablonu se převezmou kanonická nastavení (common 1.0.2).
+
 ## v0.5.0 — 2026-11-02
 
 ### Luxury Clean Core

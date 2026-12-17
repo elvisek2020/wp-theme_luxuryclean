@@ -1,7 +1,7 @@
 <?php
 /**
  * EKC module: contact-form
- * Version: 1.0.0
+ * Version: 1.0.2
  * Requires: common
  * Replaces: forminator, contact-form-7, wpforms-lite
  * Summary: Kontaktní formulář bez cizích služeb: antispam, e-mail správci, zprávy v administraci a převod záznamů z Forminatoru.
@@ -18,8 +18,9 @@ defined( 'ABSPATH' ) || exit;
  * - Bez nonce (stránky bývají v cache hostingu): podepsané časové razítko (wp_hash), skryté pole,
  *   nejkratší doba vyplnění 3 s, nejvýš 5 odeslání za hodinu z jedné IP, nejvýš 3 odkazy ve zprávě.
  *   Spam dostane stejnou odpověď jako úspěch, ale nic se neuloží ani neodešle.
- * - E-mail na adresy z nastavení (prázdné = e-mail správce), Reply-To = odesílatel. Kopie
- *   odesílateli se neposílá (formulář by šel zneužít k rozesílání).
+ * - E-mail na adresy z nastavení (prázdné = e-mail správce), Reply-To = odesílatel (jméno bez
+ *   čárek a středníků, jinak by z něj wp_mail udělal další adresu). Kopie odesílateli se neposílá
+ *   (formulář by šel zneužít k rozesílání).
  * - Zprávy jsou typ obsahu ekc_message (Zprávy z webu v administraci, jen pro manage_options),
  *   nepřečtené mají meta _ekc_unread a počet u menu. Metadata: _ekc_name, _ekc_email, _ekc_phone,
  *   _ekc_subject, _ekc_page, _ekc_ip, _ekc_mail_failed, _ekc_frmt_entry (převod).
@@ -317,7 +318,7 @@ function ekc_contact_sign( int $ts, string $subject ): string {
  * @return string
  */
 function ekc_contact_action_url(): string {
-	$url = is_singular() ? (string) get_permalink() : home_url( add_query_arg( array() ) );
+	$url = is_singular() ? (string) get_permalink() : ekc_current_url();
 	return remove_query_arg( 'ekc_sent', $url );
 }
 
@@ -608,13 +609,14 @@ function ekc_contact_send( array $data ): bool {
 		. "-- \n"
 		. 'Odesláno ' . wp_date( 'j. n. Y H:i' ) . ' ze stránky ' . $data['page'] . "\n"
 		. 'Všechny zprávy: ' . admin_url( 'edit.php?post_type=ekc_message' ) . "\n";
-	$mail = array(
+	$reply = trim( (string) preg_replace( '/\s+/', ' ', str_replace( array( "\r", "\n", '"', '<', '>', ',', ';' ), ' ', (string) $data['name'] ) ) ); // wp_mail dělí Reply-To podle čárek, čárka ve jménu by přidala další adresu
+	$mail  = array(
 		'to'      => ekc_contact_recipients(),
 		'subject' => '[' . $site . '] ' . $data['subject'] . ' – ' . $data['name'],
 		'body'    => $body,
 		'headers' => array(
 			'Content-Type: text/plain; charset=UTF-8',
-			'Reply-To: ' . str_replace( array( "\r", "\n", '"' ), '', (string) $data['name'] ) . ' <' . $data['email'] . '>',
+			'Reply-To: ' . ( '' !== $reply ? $reply . ' ' : '' ) . '<' . $data['email'] . '>',
 		),
 	);
 	$mail = (array) apply_filters( 'ekc_contact_mail', $mail, $data );
