@@ -1,7 +1,7 @@
 <?php
 /**
  * EKT module: common
- * Version: 1.0.2
+ * Version: 1.0.3
  * Requires: –
  * Replaces: –
  * Assets: –
@@ -754,8 +754,10 @@ function ekt_post_settings_for( string $post_type ): array {
  * Registrace post meta (show_in_rest) pro všechna pole.
  */
 function ekt_post_settings_register_meta(): void {
+	$types = array();
 	foreach ( ekt_post_setting_fields() as $key => $field ) {
 		foreach ( $field['post_types'] as $post_type ) {
+			$types[ $post_type ] = true;
 			register_post_meta(
 				$post_type,
 				'ekt_' . $key,
@@ -769,8 +771,36 @@ function ekt_post_settings_register_meta(): void {
 			);
 		}
 	}
+	foreach ( array_keys( $types ) as $post_type ) {
+		add_filter( 'rest_prepare_' . $post_type, 'ekt_post_settings_rest_protect', 10, 2 );
+	}
 }
 add_action( 'init', 'ekt_post_settings_register_meta', 20 );
+
+/**
+ * REST: textová pole článku chráněného heslem (Ve zkratce…) jen pro toho, kdo ho smí upravit.
+ * Obsah a úryvek jádro bez hesla skryje samo, meta ne.
+ *
+ * @param WP_REST_Response $response Odpověď.
+ * @param WP_Post          $post     Článek.
+ * @return WP_REST_Response
+ */
+function ekt_post_settings_rest_protect( $response, $post ) {
+	if ( ! $response instanceof WP_REST_Response || ! $post instanceof WP_Post || '' === $post->post_password || current_user_can( 'edit_post', $post->ID ) ) {
+		return $response;
+	}
+	$data = $response->get_data();
+	if ( ! is_array( $data ) || ! is_array( $data['meta'] ?? null ) ) {
+		return $response;
+	}
+	foreach ( ekt_post_settings_for( $post->post_type ) as $key => $field ) {
+		if ( is_string( $data['meta'][ 'ekt_' . $key ] ?? null ) ) {
+			$data['meta'][ 'ekt_' . $key ] = '';
+		}
+	}
+	$response->set_data( $data );
+	return $response;
+}
 
 /**
  * Box v editoru pro typy obsahu, které mají aspoň jedno pole.

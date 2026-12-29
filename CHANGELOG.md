@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.6.0 — 2026-12-29
+
+### Luxury Clean Core
+- **Vlastní plugin a šablona se aktualizují samy** den po vydání (auto-updates 1.2.0, updater 1.2.0, převzato z elvisek.cz). Ručně jde aktualizovat kdykoli dřív. Režim (ručně, den po vydání, hned) se mění v Nastavení → Luxury Clean Core → Aktualizace. Před instalací se vydání znovu ověří na GitHubu, verze vrácená po fatální chybě se znovu nezkouší a šablona čeká na úspěšnou aktualizaci pluginu.
+- **Ochrana přihlášení** (login-guard 1.3.1): existenci účtu neprozradí ani doba odpovědi, ze zablokované IP se heslo vůbec neověřuje a přihlášení nemůže zdržovat jiný web na stejném databázovém serveru.
+
+### Šablona
+- Textová pole nastavení stránky chráněné heslem se nevrátí přes REST API (common 1.0.3).
+
+### Vydávání
+- Před zveřejněním se ZIPy nainstalují do čistého WordPressu a projde se web i administrace; chyba vydání zastaví. Stejná zkouška běží při každém pushi do `main`.
+
 ## v0.5.1 — 2026-12-17
 
 ### Luxury Clean Core

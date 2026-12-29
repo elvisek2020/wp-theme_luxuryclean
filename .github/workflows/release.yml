@@ -18,14 +18,16 @@ permissions:
 
 env:
   PHP_VERSION: "8.5"   # = verze PHP na produkci; při změně na hostingu změň i tady
-  REQUIRE_THEME: "0"   # THEME — "1" = šablona musí být v repu
+  REQUIRE_THEME: "1"   # THEME — "1" = šablona musí být v repu
 
 jobs:
   release:
     name: Build & publish release ZIPs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Kontrola verze (tag = Version pluginu i šablony)
         run: |
@@ -41,7 +43,7 @@ jobs:
 
       # PHP připnuté podle produkce: ubuntu-latest se posouvá a s ním i předinstalované PHP.
       - name: PHP ${{ env.PHP_VERSION }} (jako na produkci)
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ env.PHP_VERSION }}
           coverage: none
@@ -61,6 +63,10 @@ jobs:
             (cd theme && zip -rq ../luxuryclean.zip luxuryclean -x '*/.DS_Store' -x 'luxuryclean/README.md' -x 'luxuryclean/.gitkeep')   # THEME
           fi   # THEME
 
+      # Web si vydání instaluje sám (own_updates), proto musí projít dřív, než se zveřejní.
+      - name: Zkouška v čistém WordPressu
+        run: tools/smoke-test.sh luxuryclean-core.zip luxuryclean.zip
+
       # Text vydání = sekce „## vX.Y.Z — RRRR-MM-DD“ z CHANGELOG.md.
       # Bez sekce zůstanou jen automaticky generované poznámky.
       - name: Release notes from CHANGELOG.md
@@ -76,7 +82,7 @@ jobs:
           fi
 
       - name: GitHub Release s ZIPy
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           files: "*.zip"
           body_path: release-notes.md

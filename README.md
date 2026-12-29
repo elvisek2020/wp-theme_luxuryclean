@@ -70,7 +70,7 @@ Nahrazuje dřívější pluginy (Limit Login Attempts, CAPTCHA 4WP, Server IP & 
 
 ## Aktualizace
 
-Plugin i šablona se aktualizují z GitHub Releases (Administrace → Aktualizace).
+Plugin i šablona se aktualizují z GitHub Releases samy den po vydání, ručně jde kdykoli dřív (Nástěnka → Aktualizace). Režim se mění v Nastavení → Luxury Clean Core → Aktualizace. Před zveřejněním projdou ZIPy zkouškou v čistém WordPressu (`tools/smoke-test.sh`), neúspěšná zkouška vydání zastaví.
 
 ## Vývoj
 
